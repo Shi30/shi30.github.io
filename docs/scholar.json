@@ -1,0 +1,43 @@
+{
+  "author": "-_ul5WEAAAAJ",
+  "date": "2026-11-28",
+  "citations": 42,
+  "h_index": 2,
+  "works": [
+    {
+      "id": "qjMakFHDy7sC",
+      "title": "Plas-20k: Extended dataset of protein-ligand affinities from md simulations for machine learning applications",
+      "year": "2024"
+    },
+    {
+      "id": "u5HHmVD_uO8C",
+      "title": "Study of SARS-nCoV2 Indian isolates gaining insights into mutation frequencies, protein stability and prospective effect on pathogenicity",
+      "year": "2021"
+    },
+    {
+      "id": "Y0pCki6q_DkC",
+      "title": "Unraveling antibody‐induced mechanical stability of antigen: Insights from single‐molecule studies",
+      "year": "2025"
+    },
+    {
+      "id": "YsMSGLbcyi4C",
+      "title": "BPS2026–Sequence-encoded molecular switches control condensate formation in plant stress proteins",
+      "year": "2026"
+    },
+    {
+      "id": "zYLM7Y9cAGgC",
+      "title": "Author Correction: PLAS-20k: Extended Dataset of Protein-Ligand Affinities from MD Simulations for Machine Learning Applications",
+      "year": "2024"
+    },
+    {
+      "id": "9yKSN-GCB0IC",
+      "title": "Molecular Dynamics studies of Long Neurotoxins against nAChR provide key insights towards design of therapeutic peptides for Dyskinesia",
+      "year": "2023"
+    },
+    {
+      "id": "d1gkVwhDpl0C",
+      "title": "The Current Understanding and Potential Therapeutic Options to Combat COVID-19",
+      "year": "2021"
+    }
+  ]
+}
