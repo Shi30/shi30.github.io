@@ -59,6 +59,44 @@ def fetch_profile(fetch=read_page):
             "citations": citations, "h_index": h_index, "works": list(works.values())}
 
 
+def read_provider(offset):
+    params = {"engine": "google_scholar_author", "author_id": AUTHOR, "hl": "en",
+              "num": 100, "start": offset, "api_key": os.environ["SERPAPI_KEY"]}
+    try:
+        with urlopen("https://serpapi.com/search.json?" + urlencode(params), timeout=60) as response:
+            return json.load(response)
+    except OSError:
+        raise RuntimeError("Scholar provider request failed; check the secret and account quota.") from None
+
+
+def fetch_provider(fetch=read_provider):
+    works = {}
+    offset = 0
+    while True:
+        data = fetch(offset)
+        if data.get("error") or data["search_parameters"]["author_id"] != AUTHOR:
+            raise ValueError("Unexpected Scholar provider response")
+        if offset == 0:
+            if data["author"]["name"] != "Shivam Pandit":
+                raise ValueError("Unexpected author")
+            metrics = {key: int(value["all"]) for row in data["cited_by"]["table"] for key,value in row.items()}
+        articles = data["articles"]
+        for article in articles:
+            owner, uid = article["citation_id"].split(":", 1)
+            if owner != AUTHOR or not re.fullmatch(r"[\w-]+", uid):
+                raise ValueError("Unexpected Scholar article identifier")
+            works[uid] = {"id": uid, "title": article["title"], "year": str(article.get("year") or "")}
+        if not data.get("serpapi_pagination", {}).get("next"):
+            break
+        if not articles or len(works) <= offset:
+            raise ValueError("Incomplete Scholar provider pagination")
+        offset += len(articles)
+    if not works:
+        raise ValueError("Empty Scholar provider response")
+    return {"author": AUTHOR, "date": datetime.now(timezone.utc).date().isoformat(),
+            "citations": metrics["citations"], "h_index": metrics["h_index"], "works": list(works.values())}
+
+
 def render(page, data):
     if data["author"] != AUTHOR or not data["works"]:
         raise ValueError("Invalid snapshot")
@@ -86,7 +124,7 @@ def render(page, data):
 
 if __name__ == "__main__":
     try:
-        data = fetch_profile()
+        data = fetch_provider() if os.environ.get("SERPAPI_KEY") else fetch_profile()
     except Exception as error:
         # Fail scheduled updates without replacing the last successful deployment.
         if os.environ.get("GITHUB_EVENT_NAME") != "push":

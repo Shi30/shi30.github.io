@@ -14,6 +14,8 @@ The refresh validates the profile, metrics and pagination before publishing. A b
 
 ## Readership and discovery
 
+GitHub-hosted requests may be blocked by Google Scholar. For provider-backed daily updates, save your SerpApi key as a GitHub Actions repository secret named SERPAPI_KEY (Settings → Secrets and variables → Actions → New repository secret), then run the workflow manually. Keep the key in GitHub Secrets. On subsequent runs the workflow uses the Google Scholar Author API for this profile.
+
 Flag Counter provides the visitor-country counts and page views. The service starts counting when the counter is created. Its statistics cannot reconstruct earlier visits. Approximate locations depend on IP geolocation and browser tracking protections.
 
 The canonical URL, sitemap, structured profile data and Google verification file support regular Google Search. On Google Scholar, the Homepage field in the owner's public author profile controls the link to the personal website.
