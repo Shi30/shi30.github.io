@@ -1,8 +1,13 @@
-name: Refresh ORCID publications
+name: Refresh Google Scholar and publish
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '21 8 * * 1'
+    - cron: '21 8 * * *'
+concurrency:
+  group: academic-site
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -10,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - run: python3 -m pip install beautifulsoup4==4.13.4
       - run: python3 refresh.py
       - uses: actions/upload-artifact@v4
         with:
