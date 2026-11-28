@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@v6
       - run: python3 -m pip install beautifulsoup4==4.13.4
       - run: python3 refresh.py
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
       - uses: actions/upload-artifact@v4
         with:
           name: reviewed-site-candidate
