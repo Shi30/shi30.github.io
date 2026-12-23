@@ -1,2 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://shi30.github.io/</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://shi30.github.io/</loc></url>
+  <url><loc>https://shi30.github.io/about.html</loc></url>
+  <url><loc>https://shi30.github.io/research.html</loc></url>
+  <url><loc>https://shi30.github.io/publications.html</loc></url>
+  <url><loc>https://shi30.github.io/conferences.html</loc></url>
+  <url><loc>https://shi30.github.io/skills.html</loc></url>
+  <url><loc>https://shi30.github.io/awards.html</loc></url>
+  <url><loc>https://shi30.github.io/teaching.html</loc></url>
+  <url><loc>https://shi30.github.io/news.html</loc></url>
+  <url><loc>https://shi30.github.io/gallery.html</loc></url>
+  <url><loc>https://shi30.github.io/contact.html</loc></url>
+</urlset>
