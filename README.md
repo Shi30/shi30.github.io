@@ -1,21 +1,21 @@
 # Shivam Pandit’s academic website
 
-[Public website](https://shi30.github.io/) · [Google Scholar profile](https://scholar.google.com/citations?user=-_ul5WEAAAAJ)
+## Preview on your computer
 
-## Update the site
+Open the docs folder and double-click index.html. If you downloaded the ZIP, extract the entire folder first. Keep the files together so the images, links, CV and animation work. On a phone-sized screen, open the menu at the top right. Select More for technical expertise, awards, teaching, news and the gallery.
 
-Edit the text in `docs/index.html`, keeping the METRICS and ADDITIONS comment pairs. Replace `docs/Shivam-Pandit-CV.docx` to update the CV. Changes on main trigger the Pages workflow. To preview offline, open docs/index.html. Keep the Google verification file in docs so Search Console can verify ownership.
+## Make an edit
 
-## Scholar refresh
+Each page has a matching HTML file in docs. Open the file in a text editor, edit the words between the tags, save, and reload the page in your browser. The homepage is index.html. The three homepage news highlights also appear on news.html. Edit both copies when you change a highlight. To replace your CV, put the updated Word file in docs with the same name, Shivam-Pandit-CV.docx.
 
-GitHub Actions checks the public Scholar profile daily at 08:21 UTC and on demand under Actions → Refresh Google Scholar and publish. The profile supplies all-time citations, h-index and total Scholar records. The total includes preprints, abstracts and corrections. Curated works retain verified titles, DOI links and publication types. Newly seen records appear under Additional works on Google Scholar until their type is verified. To curate one, add it to the appropriate section and put its Scholar identifier in CURATED in refresh.py. The excluded author correction stays out of the bibliography.
+## Automatic updates
 
-The refresh validates the profile, metrics and pagination before publishing. A blocked or incomplete scheduled read fails the job and leaves the last deployment and its date online. For an ordinary edit, the push workflow can publish using the most recent available verified snapshot. The website displays the date of the source data. PUBLISH_APPROVED must equal yes for the publication job.
+The local copy contains a dated Google Scholar snapshot. On GitHub, the existing workflow runs daily at 08:21 UTC, on a push to main and when started manually. It uses the repository secret SERPAPI_KEY. The same request updates the metrics in index.html and publications.html. Keep each data-metric attribute in both files, and keep the ADDITIONS-START and ADDITIONS-END comments in publications.html.
 
-## Readership and discovery
+The Scholar record count includes all entries, including corrections. New works appear under New on Google Scholar until you classify them. To move one to its final group, add it to the corresponding list in publications.html and add its identifier from scholar.json to CURATED in refresh.py. The workflow omits corrections from the bibliography. A failed scheduled refresh leaves the previous deployment in place.
 
-GitHub-hosted requests may be blocked by Google Scholar. For provider-backed daily updates, save your SerpApi key as a GitHub Actions repository secret named SERPAPI_KEY (Settings → Secrets and variables → Actions → New repository secret), then run the workflow manually. Keep the key in GitHub Secrets. On subsequent runs the workflow uses the Google Scholar Author API for this profile.
+The visitor counter loads only at shi30.github.io. The homepage links to its country breakdown. Browser privacy settings can affect the count. Local preview visits do not count.
 
-Flag Counter provides the visitor-country counts and page views. The service starts counting when the counter is created. Its statistics cannot reconstruct earlier visits. Approximate locations depend on IP geolocation and browser tracking protections.
+## After approval
 
-The canonical URL, sitemap, structured profile data and Google verification file support regular Google Search. On Google Scholar, the Homepage field in the owner's public author profile controls the link to the personal website.
+The existing GitHub Pages repository uses .github/workflows/publications.yml and publishes docs. Pushing to main can make changes public immediately. Keep the existing repository secret, the PUBLISH_APPROVED setting and the Google verification file. After publication, check the refresh and publish jobs in GitHub Actions and compare the dates and figures on Home and Publications.
