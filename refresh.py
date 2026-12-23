@@ -101,25 +101,41 @@ def render(page, data):
     if data["author"] != AUTHOR or not data["works"]:
         raise ValueError("Invalid snapshot")
     works = data["works"]
-    metrics = (("Scholar records", len(works)), ("All-time citations", data["citations"]), ("h-index", data["h_index"]))
-    cards = "".join(f"<div><dt>{name}</dt><dd>{int(value)}</dd></div>" for name, value in metrics)
-    block = f'<dl class="metrics" aria-label="Google Scholar metrics">{cards}</dl>\n<p class="metrics-note">Google Scholar · {escape(data["date"])}. The record count includes preprints, abstracts and corrections.</p>'
+    updated = datetime.strptime(data["date"], "%Y-%m-%d").strftime("%b %d, %Y")
+    values = {"records": len(works), "citations": int(data["citations"]), "index": int(data["h_index"]), "date": updated}
+    for field, value in values.items():
+        pattern = rf'(<(?:dd|span) data-metric="{field}">)[^<]*'
+        page, count = re.subn(pattern, lambda match: match[1] + str(value), page)
+        if count != 1:
+            raise ValueError(f"Expected a single metric for {field}")
+    if "<!-- ADDITIONS-START -->" not in page:
+        return page
     additions = []
     for work in works:
         uid, title = work["id"], work["title"]
         if uid in CURATED or uid == CORRECTION or re.match(r"(author correction|correction|erratum)\s*:", title, re.I):
             continue
         url = BASE + "?" + urlencode({"view_op":"view_citation","user":AUTHOR,"citation_for_view":AUTHOR+":"+uid})
-        additions.append(f'<li><span class="year">{escape(work["year"])}</span><div><h4><a href="{escape(url)}">{escape(title)}</a></h4></div></li>')
+        additions.append(f'<li><span class="year">{escape(work["year"])}</span><div><h3><a href="{escape(url)}">{escape(title)}</a></h3></div></li>')
     extra = ""
     if additions:
-        extra = '<h3 class="group-title">Additional works on Google Scholar</h3><ul class="works">' + "".join(additions) + "</ul>"
-    for key, value in (("METRICS", block), ("ADDITIONS", extra)):
-        start, end = f"<!-- {key}-START -->", f"<!-- {key}-END -->"
-        before, rest = page.split(start)
-        _, after = rest.split(end)
-        page = before + start + "\n" + value + "\n" + end + after
-    return page
+        extra = '<h2>New on Google Scholar</h2><ul class="works">' + "".join(additions) + "</ul>"
+    before, rest = page.split("<!-- ADDITIONS-START -->")
+    _, after = rest.split("<!-- ADDITIONS-END -->")
+    return before + "<!-- ADDITIONS-START -->\n" + extra + "\n<!-- ADDITIONS-END -->" + after
+
+
+def update_pages(data, root=ROOT):
+    pages = {}
+    for name in ("index.html", "publications.html"):
+        path = root / name
+        page = path.read_text(encoding="utf-8")
+        if name == "publications.html" and "<!-- ADDITIONS-START -->" not in page:
+            raise ValueError("Missing Scholar publication section")
+        pages[path] = render(page, data)
+    for path, page in pages.items():
+        path.write_text(page, encoding="utf-8")
+    (root / "scholar.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -138,8 +154,5 @@ if __name__ == "__main__":
                 data = live
         except (OSError, ValueError, KeyError):
             pass
-    p = ROOT/"index.html"
-    page = render(p.read_text(encoding="utf-8"), data)
-    p.write_text(page,encoding="utf-8")
-    (ROOT/"scholar.json").write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    update_pages(data)
     print(f'{data["date"]}: {data["citations"]} citations, h-index {data["h_index"]}, {len(data["works"])} records')
