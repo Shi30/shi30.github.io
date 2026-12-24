@@ -1,0 +1,41 @@
+media:
+  input: docs/uploads
+  output: /uploads
+content:
+  - name: updates
+    label: News and milestones
+    type: file
+    path: content/updates.json
+    list: true
+    fields:
+      - {name: title, label: Headline, type: string, required: true}
+      - name: kind
+        label: Category
+        type: select
+        required: true
+        options:
+          values: [News, Achievement, Certification, Conference, LinkedIn]
+      - {name: date, label: "Date (YYYY-MM-DD or YYYY)", type: string, required: true}
+      - {name: summary, label: Short description, type: text, required: true}
+      - {name: url, label: "Optional link (LinkedIn post, credential or website)", type: string}
+  - name: photos
+    label: Photo gallery
+    type: file
+    path: content/photos.json
+    list: true
+    fields:
+      - {name: title, type: string, required: true}
+      - name: section
+        type: select
+        required: true
+        options:
+          values: [Conferences, Awards, Research]
+      - {name: photo, label: "Photograph (JPEG, PNG or WebP)", type: image, required: true}
+      - {name: caption, type: text, required: true}
+      - {name: alt, label: Describe the photograph for screen readers, type: string, required: true}
+  - name: cv
+    label: Curriculum vitae
+    type: file
+    path: content/cv.json
+    fields:
+      - {name: file, label: CV (PDF or DOCX), type: file, required: true}

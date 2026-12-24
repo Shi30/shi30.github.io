@@ -3,12 +3,13 @@ import json
 import os
 import re
 from datetime import datetime, timezone
-from html import escape
 from pathlib import Path
+from shutil import copyfile
+from urllib.parse import unquote
 from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen
 
-from bs4 import BeautifulSoup
+from portfolio import build, read, track
 
 ROOT = Path(__file__).resolve().parent / "docs"
 AUTHOR = "-_ul5WEAAAAJ"
@@ -28,6 +29,7 @@ def read_page(offset):
 
 
 def fetch_profile(fetch=read_page):
+    from bs4 import BeautifulSoup
     works = {}
     while True:
         soup = BeautifulSoup(fetch(len(works)), "html.parser")
@@ -73,6 +75,8 @@ def fetch_provider(fetch=read_provider):
     works = {}
     offset = 0
     while True:
+        if offset >= 300:
+            raise ValueError("Stopping after three pages to limit API use.")
         data = fetch(offset)
         if data.get("error") or data["search_parameters"]["author_id"] != AUTHOR:
             raise ValueError("Unexpected Scholar provider response")
@@ -85,7 +89,8 @@ def fetch_provider(fetch=read_provider):
             owner, uid = article["citation_id"].split(":", 1)
             if owner != AUTHOR or not re.fullmatch(r"[\w-]+", uid):
                 raise ValueError("Unexpected Scholar article identifier")
-            works[uid] = {"id": uid, "title": article["title"], "year": str(article.get("year") or "")}
+            works[uid] = {"id": uid, "title": article["title"],
+                          "publication": article.get("publication") or "", "year": str(article.get("year") or "")}
         if not data.get("serpapi_pagination", {}).get("next"):
             break
         if not articles or len(works) <= offset:
@@ -108,51 +113,56 @@ def render(page, data):
         page, count = re.subn(pattern, lambda match: match[1] + str(value), page)
         if count != 1:
             raise ValueError(f"Expected a single metric for {field}")
-    if "<!-- ADDITIONS-START -->" not in page:
-        return page
-    additions = []
-    for work in works:
-        uid, title = work["id"], work["title"]
-        if uid in CURATED or uid == CORRECTION or re.match(r"(author correction|correction|erratum)\s*:", title, re.I):
-            continue
-        url = BASE + "?" + urlencode({"view_op":"view_citation","user":AUTHOR,"citation_for_view":AUTHOR+":"+uid})
-        additions.append(f'<li><span class="year">{escape(work["year"])}</span><div><h3><a href="{escape(url)}">{escape(title)}</a></h3></div></li>')
-    extra = ""
-    if additions:
-        extra = '<h2>New on Google Scholar</h2><ul class="works">' + "".join(additions) + "</ul>"
-    before, rest = page.split("<!-- ADDITIONS-START -->")
-    _, after = rest.split("<!-- ADDITIONS-END -->")
-    return before + "<!-- ADDITIONS-START -->\n" + extra + "\n<!-- ADDITIONS-END -->" + after
+    return page
 
 
-def update_pages(data, root=ROOT):
-    pages = {}
-    for name in ("index.html", "publications.html"):
-        path = root / name
-        page = path.read_text(encoding="utf-8")
-        if name == "publications.html" and "<!-- ADDITIONS-START -->" not in page:
-            raise ValueError("Missing Scholar publication section")
-        pages[path] = render(page, data)
-    for path, page in pages.items():
-        path.write_text(page, encoding="utf-8")
-    (root / "scholar.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+def update_pages(data, root=ROOT, previous=None):
+    baseline = read(root.parent/'content'/'baseline.json')
+    previous = previous or read(root/'scholar.json')
+    if previous['author'] != AUTHOR or not previous['works']:
+        raise ValueError("Unexpected previous Scholar profile")
+    additions = track(data, previous, baseline, CURATED, CORRECTION)
+    pages = {name:(root/(name+'.html')).read_text('utf-8')
+             for name in ('index','publications','gallery','news','awards','conferences','contact','about')}
+    for name in ('index','publications'):
+        pages[name] = render(pages[name],data)
+    built = build(root,pages,data,additions)
+    cv = unquote(read(root.parent/'content'/'cv.json')['file']).removeprefix('/')
+    # Keep existing direct links to the original Word CV working.
+    if cv.lower().endswith('.docx'):
+        copyfile(root/cv,root/'Shivam-Pandit-CV.docx')
+    elif root != ROOT or os.environ.get('GITHUB_ACTIONS') == 'true':
+        (root/'Shivam-Pandit-CV.docx').unlink(missing_ok=True)
+    for name,page in built.items():
+        (root/(name+'.html')).write_text(page, encoding="utf-8")
+    (root/'scholar.json').write_text(json.dumps(data, ensure_ascii=False, indent=2)+"\n",encoding="utf-8")
+
+
+def live_state():
+    # Fail closed on a temporary Pages outage, so a rebuild cannot reset first-seen dates.
+    import time
+    for attempt in range(3):
+        try:
+            request = Request("https://shi30.github.io/scholar.json?run=" + str(time.time_ns()),
+                              headers={"Cache-Control":"no-cache"})
+            with urlopen(request,timeout=15) as response:
+                live = json.load(response)
+            if live["author"] != AUTHOR or not live["works"]:
+                raise ValueError("Invalid deployed Scholar snapshot")
+            return live
+        except (ValueError, KeyError, OSError):
+            if attempt==2:
+                raise
+            time.sleep(3)
 
 
 if __name__ == "__main__":
-    try:
+    event = os.environ.get("GITHUB_EVENT_NAME","")
+    previous = live_state() if event else read(ROOT/"scholar.json")
+    # No provider credits for ordinary edits, local previews or uploads.
+    if event in ("schedule","workflow_dispatch"):
         data = fetch_provider() if os.environ.get("SERPAPI_KEY") else fetch_profile()
-    except Exception as error:
-        # Fail scheduled updates without replacing the last successful deployment.
-        if os.environ.get("GITHUB_EVENT_NAME") != "push":
-            raise
-        print(f"::warning::Scholar refresh unavailable ({type(error).__name__}). Using the last verified snapshot.")
-        data = json.loads((ROOT/"scholar.json").read_text(encoding="utf-8"))
-        try:
-            with urlopen("https://shi30.github.io/scholar.json", timeout=10) as response:
-                live = json.load(response)
-            if live["author"] == AUTHOR and live["date"] > data["date"]:
-                data = live
-        except (OSError, ValueError, KeyError):
-            pass
-    update_pages(data)
+    else:
+        data = previous
+    update_pages(data, previous=previous)
     print(f'{data["date"]}: {data["citations"]} citations, h-index {data["h_index"]}, {len(data["works"])} records')

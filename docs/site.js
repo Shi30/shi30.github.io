@@ -50,13 +50,13 @@ if (location.hostname === 'shi30.github.io') {
 
 const dialog = document.querySelector('dialog');
 if (dialog && dialog.showModal) {
-  document.querySelectorAll('.artwork figure > a').forEach(link => {
+  document.querySelectorAll('figure > a').forEach(link => {
     link.addEventListener('click', event => {
       event.preventDefault();
       const image = dialog.querySelector('img');
       image.src = link.href;
       image.alt = link.querySelector('img').alt;
-      dialog.querySelector('p').textContent = image.alt;
+      dialog.querySelector('p').textContent = link.parentElement.querySelector('figcaption p')?.textContent || image.alt;
       dialog.showModal();
     });
   });

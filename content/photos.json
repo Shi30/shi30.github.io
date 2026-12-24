@@ -1,0 +1,30 @@
+[
+  {
+    "title": "My first scientific talk",
+    "section": "Conferences",
+    "caption": "I presented my research on biomolecular condensates at the Keystone Symposia meeting on Integrative Structural Biology in Breckenridge, Colorado.",
+    "alt": "Shivam Pandit speaking beside a slide illustrating biomolecular condensates and phase separation.",
+    "photo": "/uploads/keystone-talk.jpg"
+  },
+  {
+    "title": "Scholarship recipients and conference chairs",
+    "section": "Conferences",
+    "caption": "I was one of five students from U.S. universities selected for the Future of Science Fund scholarship at this meeting.",
+    "alt": "Shivam Pandit with the other four student scholarship recipients and the conference chairs in front of the Keystone Symposia backdrop.",
+    "photo": "/uploads/keystone-group.jpg"
+  },
+  {
+    "title": "With Jeremy C. Smith",
+    "section": "Awards",
+    "caption": "I shared my Keystone Symposia scholarship certificate with my PhD advisor and principal investigator, Jeremy C. Smith.",
+    "alt": "Shivam Pandit holding his scholarship certificate beside Jeremy C. Smith in his office.",
+    "photo": "/uploads/scholarship-jeremy.jpg"
+  },
+  {
+    "title": "With Hugh M. O’Neill",
+    "section": "Awards",
+    "caption": "I shared my scholarship certificate with Hugh M. O’Neill, my co-principal investigator.",
+    "alt": "Shivam Pandit and Hugh M. O’Neill holding the scholarship certificate together in a meeting room.",
+    "photo": "/uploads/scholarship.jpg"
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "title": "NIH travel award",
+    "date": "2026",
+    "summary": "I received a travel award for the 2027 NIH Fellows Biophysical Research Conference.",
+    "kind": "News",
+    "url": "awards.html"
+  },
+  {
+    "title": "Plant protein condensates at the Biophysical Society",
+    "date": "2026",
+    "summary": "I presented a poster in San Francisco on how molecular switches in plant stress proteins control condensate formation.",
+    "kind": "News",
+    "url": "conferences.html"
+  },
+  {
+    "title": "Keystone Symposia scholarship",
+    "date": "2026",
+    "summary": "The Future of Science Fund supported my participation in the Integrative Structural Biology meeting in Breckenridge, Colorado.",
+    "kind": "News",
+    "url": "awards.html"
+  },
+  {
+    "title": "How an antibody changes an antigen’s mechanical stability",
+    "date": "2025",
+    "summary": "Our study combining single-molecule experiments and simulations appeared in Protein Science.",
+    "kind": "News",
+    "url": "publications.html#mechanics"
+  },
+  {
+    "title": "From Kolkata to Knoxville",
+    "date": "2024",
+    "summary": "I joined the Genome Science and Technology PhD program at UT Knoxville and began my research at the UT/ORNL Center for Molecular Biophysics.",
+    "kind": "News",
+    "url": "about.html"
+  },
+  {
+    "title": "PLAS-20k published in Scientific Data",
+    "date": "2024",
+    "summary": "I contributed molecular dynamics data to a dataset for predicting how tightly proteins bind small molecules.",
+    "kind": "News",
+    "url": "publications.html#plas"
+  }
+]
